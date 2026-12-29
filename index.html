@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
 <meta name="format-detection" content="telephone=no">
@@ -18,9 +18,11 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main id="app"></main>
-<div id="toast" role="status"></div>
+<div id="shell">
+<div id="view"><main id="app"></main></div>
 <nav class="tabs" aria-label="メイン"><div id="tabs"></div></nav>
+</div>
+<div id="toast" role="status"></div>
 <script src="app.js"></script>
 </body>
 </html>

@@ -271,7 +271,7 @@ function toast(t, bad) {
   clearTimeout(timer);
   timer = setTimeout(() => { $('toast').className = ''; }, bad ? 4000 : 1800);
 }
-function go(t) { S.tab = t; draw(); scrollTo(0, 0); }
+function go(t) { S.tab = t; draw(); $('view').scrollTop = 0; }
 function leave() { S.f = blank(); S.date = now().s; }
 
 /* ---------- 同期 ---------- */
@@ -471,8 +471,8 @@ function dragStep() {
   const mid = (el) => { const b = el.getBoundingClientRect(); return b.top + b.height / 2; };
   if (prev && y < mid(prev)) row.after(prev);
   else if (next && y > mid(next)) row.before(next);
-  if (y < 90) scrollBy(0, -7);
-  else if (y > innerHeight - 130) scrollBy(0, 7);
+  if (y < 90) $('view').scrollBy(0, -7);
+  else if (y > innerHeight - 130) $('view').scrollBy(0, 7);
   requestAnimationFrame(dragStep);
 }
 document.addEventListener('pointerdown', (e) => {
@@ -497,11 +497,31 @@ document.addEventListener('keydown', (e) => {
   saveOrder();
 });
 
+/* ---------- 画面の高さと拡大防止 ---------- */
+/** ホーム画面から開いた直後のiPhoneは高さを短く返すことがあるので、画面そのものの高さを使う */
+function fit() {
+  const full = navigator.standalone === true && innerWidth === screen.width;
+  document.documentElement.style.setProperty('--h', full ? Math.max(screen.height, innerHeight) + 'px' : '100dvh');
+}
+fit();
+addEventListener('resize', fit);
+// キーボードを閉じたあとに画面が上へずれたままになるのを戻す
+document.addEventListener('focusout', () => setTimeout(() => scrollTo(0, 0), 50));
+['gesturestart', 'gesturechange'].forEach((n) => document.addEventListener(n, (e) => e.preventDefault(), { passive:false }));
+document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive:false });
+
 /* ---------- 起動 ---------- */
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
 addEventListener('online', wake);
 addEventListener('storage', (e) => { if (e.key === STORE) { db = load(); refresh(); } });
 if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(console.error);
+if ('serviceWorker' in navigator) {
+  const had = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').catch(console.error);
+  // 新しい版が届いたら、入力の途中でなければすぐ切り替える
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (had && !S.busy && !drag && !S.m && !S.c && !S.conn && !S.f.edit && !S.f.amt && !S.f.memo) location.reload();
+  });
+}
 draw();
 wake();

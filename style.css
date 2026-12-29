@@ -1,17 +1,22 @@
 :root{--bg:#050609;--card:#0C1017;--key:#10151E;--line:#1E242E;--txt:#F1F3F8;--sub:#8B929E;--blue:#5B9BF8;--sel:#122039;--green:#7FDBA6;
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
-*{box-sizing:border-box}
+*{box-sizing:border-box;touch-action:pan-y}
+/* 画面全体の枠。タブは枠の一番下に置き、中の #view だけをスクロールさせる。
+   --h は app.js が入れる実際の画面の高さ */
+html,body{height:var(--h,100dvh);overscroll-behavior:none}
+#shell{height:var(--h,100dvh);display:flex;flex-direction:column;overflow:hidden}
+#view{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 html{color-scheme:dark;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:15px}
 button,input{font:inherit;color:inherit}
-button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:active{opacity:.7}
 button:disabled{opacity:.3;cursor:default}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 h1,h2,p{margin:0}
-#app{max-width:430px;min-height:100vh;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column;gap:12px;
-  padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 84px)}
+#app{max-width:430px;min-height:100%;margin:0 auto;display:flex;flex-direction:column;gap:12px;
+  padding:calc(env(safe-area-inset-top) + 18px) 16px 18px}
 header{display:flex;justify-content:space-between;align-items:flex-end;padding:0 4px}
 .lab{font-size:12px;color:var(--sub)}
 .mono{font:12px var(--mono);letter-spacing:.25em;color:var(--sub)}
@@ -73,7 +78,7 @@ h1{font-size:32px;line-height:44px;letter-spacing:-.03em;white-space:nowrap}
 .cr .lab{width:36px;text-align:right}
 .tr{height:5px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}
 .tr i{display:block;height:100%;border-radius:3px;background:var(--blue)}
-.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}
+.tabs{flex:none;background:var(--bg);border-top:1px solid var(--line);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}
 .tabs div{max-width:430px;margin:0 auto;display:flex}
 .tabs button{flex:1 1 0;min-width:44px;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:11px;color:var(--sub)}
 .tabs [aria-current]{color:var(--txt)}
@@ -104,10 +109,10 @@ small{font-size:11px;font-weight:400;color:var(--sub);margin-left:2px}
 .form p{margin-top:3px}
 .big{min-height:54px;border-radius:18px;background:var(--blue);color:var(--bg);font-size:16px;font-weight:700}
 /* 入力画面は1画面に固定してスクロールさせない */
-html.fix,html.fix body{overflow:hidden;overscroll-behavior:none}
-html.fix #app{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+html.fix #view{overflow:hidden}
+html.fix #app{height:100%;min-height:0;overflow:hidden}
 @media (max-height:740px){
-  html.fix #app{gap:8px;padding-top:calc(env(safe-area-inset-top) + 8px);padding-bottom:calc(env(safe-area-inset-bottom) + 74px)}
+  html.fix #app{gap:8px;padding-top:calc(env(safe-area-inset-top) + 8px);padding-bottom:8px}
   html.fix h1,html.fix .sum b{line-height:40px}
   html.fix .nav button,html.fix .edit button{height:40px}
   html.fix .seg{min-height:40px}
